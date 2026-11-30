@@ -17,6 +17,8 @@ function FactCheck({ f }) {
 export default function Report({ r }) {
   const [copied, setCopied] = useState(false);
   const v = VERDICTS[r.verdict];
+  const gd = r.engines.gdelt;
+  const widelyReported = r.verdict === "UNVERIFIED" && r.fact_checks.length === 0 && gd?.status === "ok" && gd.domains >= 3;
 
   const copy = async () => {
     const lines = [`Factora report: ${v.label}`, r.headline, "", r.summary, ...r.reasons.map((x) => `- ${x}`), "",
@@ -38,6 +40,10 @@ export default function Report({ r }) {
         {r.source_url && <a href={r.source_url} target="_blank" rel="noopener noreferrer">Open original article ↗</a>}
         <h3>In simple words</h3>
         <p>{r.summary}</p>
+        {widelyReported && (
+          <p><span className="pill">Widely reported, but not fact-checked</span>{" "}
+            <span className="muted">Related articles were found from {gd.domains} different publishers, so this story is not isolated. Coverage alone does not prove it is true, so please confirm it with a source you trust.</span></p>
+        )}
         {r.reasons.length > 0 && <ul className="reasons">{r.reasons.map((x, i) => <li key={i}>{x}</li>)}</ul>}
       </section>
 
